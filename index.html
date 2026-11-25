@@ -3,1041 +3,1630 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>塾・スケジュール＆生徒個人カルテ管理</title>
+  <title>塾スケジュール管理（oobanoweb）</title>
   <style>
     :root {
       --bg: #f4f6f9;
       --card: #ffffff;
-      --border: #dcdfe6;
-      --text: #2c3e50;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
       --primary: #2563eb;
-      
-      /* 前ゴマ（赤系） */
-      --mae-bg: #fef2f2;
-      --mae-border: #f87171;
-      --mae-text: #b91c1c;
-
-      /* 後ゴマ（青系） */
-      --ato-bg: #eff6ff;
-      --ato-border: #60a5fa;
-      --ato-text: #1d4ed8;
-
-      /* 日曜枠・その他（オレンジ系） */
-      --other-bg: #ffedd5;
-      --other-border: #fb923c;
-      --other-text: #c2410c;
+      --primary-hover: #1d4ed8;
+      --mae-bg: #fee2e2;
+      --mae-border: #ef4444;
+      --mae-text: #991b1b;
+      --ato-bg: #dbeafe;
+      --ato-border: #3b82f6;
+      --ato-text: #1e40af;
+      --sun1-bg: #ffedd5;
+      --sun1-border: #f97316;
+      --sun1-text: #9a3412;
+      --sun2-bg: #fef9c3;
+      --sun2-border: #eab308;
+      --sun2-text: #854d0e;
     }
 
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
       background: var(--bg);
       color: var(--text);
+      line-height: 1.5;
     }
 
     header {
-      background: #1e293b;
-      color: #fff;
-      padding: 12px 20px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
       display: flex;
       flex-wrap: wrap;
+      gap: 10px;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
     }
-    header h1 {
-      margin: 0;
-      font-size: 1.15rem;
+
+    .brand {
+      font-weight: 700;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
+
     .nav-tabs {
       display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
+      gap: 6px;
     }
-    .nav-btn {
-      background: #334155;
-      color: #e2e8f0;
-      border: none;
-      padding: 8px 16px;
-      border-radius: 6px;
+
+    button {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
       cursor: pointer;
-      font-weight: bold;
-      font-size: 0.9rem;
+      transition: all 0.15s ease;
     }
-    .nav-btn.active {
+
+    button:hover { background: #f9fafb; }
+    button.active {
       background: var(--primary);
       color: #fff;
+      border-color: var(--primary);
     }
-    .reset-btn {
-      background: #475569;
-      color: #cbd5e1;
-      border: 1px solid #64748b;
-      padding: 6px 12px;
+    button.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    button.primary:hover { background: var(--primary-hover); }
+    button.danger {
+      color: #b91c1c;
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+    button.mini-btn {
+      padding: 4px 8px;
+      font-size: 0.75rem;
       border-radius: 6px;
-      cursor: pointer;
-      font-size: 0.8rem;
+      background: #fff;
     }
-    .reset-btn:hover { background: #ef4444; color: #fff; border-color: #ef4444; }
 
     .container {
-      max-width: 1200px;
-      margin: 20px auto;
-      padding: 0 16px;
+      max-width: 1140px;
+      margin: 16px auto;
+      padding: 0 14px 40px;
     }
-    .page { display: none; }
-    .page.active { display: block; }
 
-    .card {
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1fr 350px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 880px) {
+      .grid-main { grid-template-columns: 1fr; }
+    }
+
+    .panel {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 16px;
-      margin-bottom: 20px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
     }
 
-    .form-grid {
+    .panel h2 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    textarea, input, select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: #fff;
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .row-2 {
       display: grid;
-      grid-template-columns: 240px 1fr 190px 140px;
-      gap: 12px;
-      align-items: end;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
     }
-    @media (max-width: 850px) {
-      .form-grid { grid-template-columns: 1fr; }
+
+    .calendar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
-    .form-group {
+
+    .calendar-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .day-cell,
+    .slot-box,
+    .entry-chip {
+      min-width: 0;
+    }
+
+    @media (max-width: 640px) {
+      #dowRow {
+        display: none;
+      }
+      .calendar-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .dow {
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 4px 0;
+    }
+
+    .day-cell {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      min-height: 128px;
+      padding: 6px;
+      background: #fff;
       display: flex;
       flex-direction: column;
-      gap: 4px;
-    }
-    label {
-      font-size: 0.85rem;
-      font-weight: bold;
-      color: #475569;
-    }
-    input, select, textarea {
-      padding: 9px 10px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 0.95rem;
-      width: 100%;
-    }
-    .btn {
-      padding: 9px 16px;
-      border: none;
-      border-radius: 6px;
+      gap: 5px;
       cursor: pointer;
-      font-weight: bold;
-      font-size: 0.95rem;
-    }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: #1d4ed8; }
-    .btn-danger { background: #ef4444; color: #fff; }
-    .btn-danger:hover { background: #dc2626; }
-    .btn-sm { padding: 4px 8px; font-size: 0.8rem; }
-
-    .legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 12px;
-      font-size: 0.85rem;
-    }
-    .legend-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-weight: bold;
     }
 
-    /* コマ別バッジ色 */
-    .badge-mae { background: var(--mae-bg); color: var(--mae-text); border: 1px solid var(--mae-border); }
-    .badge-ato { background: var(--ato-bg); color: var(--ato-text); border: 1px solid var(--ato-border); }
-    .badge-other { background: var(--other-bg); color: var(--other-text); border: 1px solid var(--other-border); }
+    .day-cell:hover {
+      border-color: #93c5fd;
+    }
 
-    /* カレンダー */
-    .cal-header {
+    .day-cell.other-month {
+      background: #f9fafb;
+      opacity: 0.58;
+    }
+
+    .day-cell.today {
+      border-color: var(--primary);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+
+    .day-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .day-top.sun { color: #dc2626; }
+    .day-top.sat { color: #2563eb; }
+
+    .day-count-badge {
+      font-size: 0.68rem;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-radius: 999px;
+      padding: 1px 6px;
+      font-weight: 700;
+    }
+
+    .slot-box {
+      border-radius: 6px;
+      padding: 4px 5px;
+      border-left: 3px solid transparent;
+      min-height: 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .slot-mae { background: var(--mae-bg); border-left-color: var(--mae-border); color: var(--mae-text); }
+    .slot-ato { background: var(--ato-bg); border-left-color: var(--ato-border); color: var(--ato-text); }
+    .slot-sun1 { background: var(--sun1-bg); border-left-color: var(--sun1-border); color: var(--sun1-text); }
+    .slot-sun2 { background: var(--sun2-bg); border-left-color: var(--sun2-border); color: var(--sun2-text); }
+
+    .slot-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      opacity: 0.9;
+    }
+
+    .entry-chip {
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--text);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: 5px;
+      padding: 2px 6px;
+      font-size: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      cursor: grab;
+    }
+
+    .entry-chip:active { cursor: grabbing; }
+
+    .entry-main {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .entry-time {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #374151;
+      margin-left: 3px;
+    }
+
+    .del-btn {
+      border: none;
+      background: transparent;
+      color: #9ca3af;
+      padding: 0 2px;
+      font-size: 0.78rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .del-btn:hover { color: #dc2626; background: transparent; }
+
+    .student-selector-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+    }
+
+    .student-chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .stu-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+    .stu-pill.selected {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .profile-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 780px) {
+      .profile-layout { grid-template-columns: 1fr; }
+    }
+
+    .profile-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: #fff;
+    }
+
+    .profile-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
       margin-bottom: 12px;
     }
-    .cal-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      border-top: 1px solid var(--border);
-      border-left: 1px solid var(--border);
-    }
-    .cal-day-name {
-      background: #f8fafc;
-      text-align: center;
-      font-weight: bold;
-      padding: 8px 4px;
-      border-right: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      font-size: 0.85rem;
-    }
-    .cal-day-name.sun { color: #dc2626; }
-    .cal-day-name.sat { color: #2563eb; }
 
-    .cal-cell {
-      min-height: 125px;
-      background: #fff;
-      border-right: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      padding: 6px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      transition: background 0.15s;
-    }
-    .cal-cell.other-month { background: #f8fafc; color: #94a3b8; }
-    .cal-cell.sunday { background: #fffbeb; }
-    .cal-cell.has-date-btn:hover {
-      background: #f1f5f9;
-      cursor: pointer;
+    .profile-name {
+      font-size: 1.25rem;
+      font-weight: 700;
     }
 
-    .cal-date-num {
-      font-weight: bold;
-      font-size: 0.85rem;
+    .profile-field {
+      margin-bottom: 10px;
+    }
+
+    .profile-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .profile-value {
+      font-size: 0.94rem;
+      color: var(--text);
+      background: #f9fafb;
+      border-radius: 8px;
+      padding: 8px 10px;
+      min-height: 36px;
+      white-space: pre-wrap;
+    }
+
+    .schedule-log-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-    }
-    .detail-hint-badge {
-      font-size: 0.65rem;
-      background: #e2e8f0;
-      color: #475569;
-      padding: 1px 4px;
-      border-radius: 3px;
-      font-weight: normal;
-    }
-    .sun-tag {
-      font-size: 0.7rem;
-      background: #fef3c7;
-      color: #b45309;
-      padding: 1px 4px;
-      border-radius: 3px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 6px;
+      font-size: 0.86rem;
     }
 
-    .event-chip {
-      font-size: 0.78rem;
-      padding: 3px 6px;
-      border-radius: 4px;
-      font-weight: bold;
+    .slot-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+
+    .student-form-box {
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .student-form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .feedback {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      padding: 8px 10px;
+      border-radius: 8px;
+      display: none;
+    }
+    .feedback.ok { display: block; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+    .feedback.err { display: block; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: var(--card);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 16px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .breakdown-section {
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+      border-left: 4px solid transparent;
+    }
+
+    .breakdown-title {
+      font-weight: 700;
+      font-size: 0.9rem;
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      gap: 4px;
+      margin-bottom: 6px;
     }
-    .event-chip .del-ev {
-      font-weight: normal;
-      opacity: 0.7;
-      padding: 0 2px;
-      cursor: pointer;
-    }
-    .event-chip .del-ev:hover { opacity: 1; color: #ef4444; }
 
-    /* 生徒個人ページレイアウト */
-    .student-layout {
-      display: grid;
-      grid-template-columns: 280px 1fr;
-      gap: 20px;
-    }
-    @media (max-width: 768px) {
-      .student-layout { grid-template-columns: 1fr; }
-    }
-    .student-list {
-      list-style: none;
-      padding: 0;
-      margin: 0;
+    .breakdown-list {
       display: flex;
       flex-direction: column;
       gap: 6px;
     }
-    .student-list-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      cursor: pointer;
-      background: #fff;
-    }
-    .student-list-item.active {
-      border-color: var(--primary);
-      background: #eff6ff;
-      font-weight: bold;
-    }
-    .schedule-tag-list {
+
+    .breakdown-item {
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 0.85rem;
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    /* --- 日付詳細・ゴマ編集モーダル --- */
-    .modal-overlay {
-      display: none;
-      position: fixed;
-      top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(0,0,0,0.5);
-      z-index: 1000;
-      justify-content: center;
-      align-items: center;
-      padding: 16px;
-    }
-    .modal-overlay.open { display: flex; }
-    .modal-content {
-      background: #fff;
-      width: 100%;
-      max-width: 680px;
-      border-radius: 12px;
-      padding: 24px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-      max-height: 92vh;
-      overflow-y: auto;
-    }
-    .modal-header {
-      display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 12px;
-      margin-bottom: 16px;
+      gap: 6px;
     }
-    .modal-header h3 { margin: 0; font-size: 1.15rem; }
-    .close-btn {
-      background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #64748b;
-    }
-    .close-btn:hover { color: #1e293b; }
 
-    /* モーダル内タイムライン */
-    .timeline-container {
+    .move-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .slot-select-mini {
+      width: auto;
+      padding: 3px 6px;
+      font-size: 0.76rem;
+      border-radius: 6px;
+    }
+
+    .quick-add-box {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      margin-top: 10px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      margin-top: 14px;
-    }
-    .slot-section {
-      border: 2px dashed var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
-      min-height: 90px;
-      transition: background 0.2s;
-    }
-    .slot-section.drag-over {
-      background: #e2e8f0;
-      border-color: var(--primary);
-    }
-    .slot-header {
-      font-weight: bold;
-      font-size: 0.92rem;
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-    }
-    .slot-mae { background: var(--mae-bg); border-color: var(--mae-border); }
-    .slot-mae .slot-header { color: var(--mae-text); }
-    .slot-ato { background: var(--ato-bg); border-color: var(--ato-border); }
-    .slot-ato .slot-header { color: var(--ato-text); }
-    .slot-other { background: var(--other-bg); border-color: var(--other-border); }
-    .slot-other .slot-header { color: var(--other-text); }
-
-    .student-list-box {
-      display: flex;
-      flex-wrap: wrap;
       gap: 8px;
-      min-height: 40px;
-      align-items: center;
     }
-    .empty-hint {
-      color: #94a3b8;
-      font-size: 0.82rem;
-      font-style: italic;
-    }
-    .student-badge-draggable {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 6px 10px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      cursor: grab;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
-      user-select: none;
-      font-weight: bold;
-      font-size: 0.9rem;
-    }
-    .student-badge-draggable:active { cursor: grabbing; }
-    .slot-mae .student-badge-draggable { border-left: 4px solid var(--mae-text); }
-    .slot-ato .student-badge-draggable { border-left: 4px solid var(--ato-text); }
-    .slot-other .student-badge-draggable { border-left: 4px solid var(--other-text); }
   </style>
 </head>
 <body>
-
-<header>
-  <h1>塾・指導スケジュール＆生徒管理</h1>
-  <div class="nav-tabs">
-    <button id="tab-calendar" class="nav-btn active" onclick="switchPage('calendar')">📅 カレンダーページ</button>
-    <button id="tab-students" class="nav-btn" onclick="switchPage('students')">👤 生徒管理・個人ページ</button>
-    <button class="reset-btn" onclick="resetAllData()" title="データを全消去します">🔄 データリセット</button>
-  </div>
-</header>
-
-<div class="container">
-  <!-- ==================== 1. カレンダーページ ==================== -->
-  <div id="page-calendar" class="page active">
-    
-    <div class="card">
-      <h2 style="margin-top:0; font-size:1.05rem;">授業日程の自動一括登録</h2>
-      <div style="font-size: 0.83rem; color: #64748b; margin-bottom: 10px;">
-        例：「<code>11/2.3.4.5 後ゴマ 6前ゴマ</code>」「<code>11月 5,12,13,19,20,27全て後ゴマ</code>」などそのまま貼り付けられます。
-      </div>
-
-      <div class="form-grid">
-        <div class="form-group">
-          <label>生徒名（選択または新規入力）</label>
-          <input type="text" id="input-student" list="student-options" placeholder="例: 佐藤 太郎" autocomplete="off" />
-          <datalist id="student-options"></datalist>
-        </div>
-
-        <div class="form-group">
-          <label>日程・コマのメッセージ（混在も自動判定）</label>
-          <input type="text" id="input-message" placeholder="例: 11/2.3.4.5 後ゴマ 6前ゴマ" />
-        </div>
-
-        <div class="form-group">
-          <label>指定がない場合の基本枠</label>
-          <select id="default-slot">
-            <option value="mae">前ゴマ (17:30～19:30)</option>
-            <option value="ato">後ゴマ (19:30～21:30)</option>
-            <option value="sun1">日曜早い枠① (14:30～15:30)</option>
-            <option value="sun2">日曜早い枠② (15:30～17:30)</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <button class="btn btn-primary" onclick="smartAddSchedules()">一括登録</button>
-        </div>
-      </div>
-
-      <div class="legend">
-        <span class="legend-item badge-other">■ 日曜早い枠（14:30～ / 15:30～：オレンジ）</span>
-        <span class="legend-item badge-mae">■ 前ゴマ（17:30～19:30：赤）</span>
-        <span class="legend-item badge-ato">■ 後ゴマ（19:30～21:30：青）</span>
-      </div>
+  <header>
+    <div class="brand">
+      <span>塾スケジュール管理</span>
+      <span style="font-size:0.75rem;color:var(--muted);font-weight:400;">前ゴマ(赤) / 後ゴマ(青) / 日曜枠</span>
     </div>
-
-    <div class="card">
-      <div class="cal-header">
-        <button class="btn" onclick="changeMonth(-1)">◀ 前月</button>
-        <h2 id="cal-title" style="margin:0;">2026年 11月</h2>
-        <button class="btn" onclick="changeMonth(1)">次月 ▶</button>
-      </div>
-      <div class="cal-grid" id="cal-grid"></div>
+    <div class="nav-tabs">
+      <button id="tabCalendar" class="active" onclick="switchView('calendar')">カレンダー</button>
+      <button id="tabStudents" onclick="switchView('students')">生徒ページ</button>
     </div>
-  </div>
+  </header>
 
-  <!-- ==================== 2. 生徒管理・個人ページ ==================== -->
-  <div id="page-students" class="page">
-    <div class="student-layout">
-      <div class="card">
-        <h2 style="margin-top:0; font-size:1.05rem;">登録生徒一覧</h2>
-        <div style="display:flex; gap:6px; margin-bottom:12px;">
-          <input type="text" id="new-student-name" placeholder="新しい生徒名を追加" />
-          <button class="btn btn-primary btn-sm" onclick="addNewStudentOnly()">追加</button>
-        </div>
-        <ul class="student-list" id="student-list"></ul>
-      </div>
-
-      <div class="card" id="student-detail-card">
-        <div id="no-student-selected" style="color:#64748b; padding:20px 0;">
-          左のリストから生徒を選択すると、個人情報の編集と予定一覧が表示されます。
-        </div>
-
-        <div id="student-detail-content" style="display:none;">
-          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:16px;">
-            <h2 id="detail-student-name" style="margin:0;">生徒名</h2>
-            <button class="btn btn-danger btn-sm" onclick="deleteCurrentStudent()">この生徒を削除</button>
+  <div class="container">
+    <div id="calendarView" class="grid-main">
+      <section class="panel">
+        <div class="calendar-header">
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button onclick="changeMonth(-1)">◀ 前月</button>
+            <button onclick="goToday()">今月</button>
+            <button onclick="changeMonth(1)">次月 ▶</button>
           </div>
-
-          <div class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom:16px;">
-            <div class="form-group">
-              <label>学年</label>
-              <input type="text" id="detail-grade" placeholder="例: 中学3年" />
-            </div>
-            <div class="form-group">
-              <label>学校名</label>
-              <input type="text" id="detail-school" placeholder="例: 〇〇中学校" />
-            </div>
-            <div class="form-group">
-              <label>受講科目</label>
-              <input type="text" id="detail-subject" placeholder="例: 数学・英語" />
-            </div>
-            <div class="form-group">
-              <label>連絡先 / 保護者メモ</label>
-              <input type="text" id="detail-contact" placeholder="例: 090-XXXX-XXXX（母）" />
-            </div>
-          </div>
-
-          <div class="form-group" style="margin-bottom:16px;">
-            <label>個人メモ・指導方針・目標など</label>
-            <textarea id="detail-memo" rows="4" placeholder="志望校、苦手な単元、宿題の進め方などを自由に記録できます"></textarea>
-          </div>
-
-          <button class="btn btn-primary" onclick="saveStudentProfile()">個人情報を保存</button>
-
-          <hr style="margin:24px 0; border:none; border-top:1px solid var(--border);" />
-
-          <h3 style="font-size:1rem; margin-bottom:8px;">この生徒の登録済み日程</h3>
-          <div id="detail-schedules" class="schedule-tag-list"></div>
+          <div id="calendarTitle" class="calendar-title"></div>
         </div>
+
+        <div class="calendar-grid" id="dowRow">
+          <div class="dow" style="color:#dc2626;">日</div>
+          <div class="dow">月</div>
+          <div class="dow">火</div>
+          <div class="dow">水</div>
+          <div class="dow">木</div>
+          <div class="dow">金</div>
+          <div class="dow" style="color:#2563eb;">土</div>
+        </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+      </section>
+
+      <aside class="panel">
+        <h2>来る日・時間を登録（個別）</h2>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <input type="date" id="manualDate" />
+          <select id="manualSlot"></select>
+          <input type="text" id="manualTime" placeholder="時間指定（任意 例: 17:30~18:30）" />
+          <div class="row-2">
+            <select id="manualStudentSelect" onchange="syncStudentFromSelect('manualStudentSelect', 'manualStudent')"></select>
+            <input type="text" id="manualStudent" placeholder="生徒名（手入力も可）" />
+          </div>
+          <button class="primary" onclick="handleManualAdd()">1件追加</button>
+        </div>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+
+        <h2>メッセージ一括登録</h2>
+        <div class="row-2" style="margin-bottom:8px;">
+          <select id="bulkStudentSelect" onchange="syncStudentFromSelect('bulkStudentSelect', 'bulkDefaultStudent')"></select>
+          <input type="text" id="bulkDefaultStudent" placeholder="生徒名（任意）" />
+        </div>
+        <textarea id="bulkInput" placeholder="例：&#10;11/4,6,12,15前ゴマ&#10;11.4,6,12,15後ゴマ&#10;１１／２５ １７：３０〜１８：３０"></textarea>
+        <div class="hint">
+          ・全角/半角、<code>/</code>・<code>-</code>・<code>.</code> 区切り、<code>11/4,6,12,15前ゴマ</code> のような複数日指定に対応しています。<br />
+          ・時間指定（例: <code>17:30~18:30</code>）は開始時刻で自動判定します。
+        </div>
+        <div class="action-row">
+          <button class="primary" onclick="handleParseAndAdd()">解析して追加</button>
+          <button onclick="document.getElementById('bulkInput').value=''">クリア</button>
+        </div>
+        <div id="parseFeedback" class="feedback"></div>
+
+        <div class="action-row" style="margin-top:14px;">
+          <button class="danger" onclick="clearAllData()">全日程データ削除</button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- 生徒個人ページ -->
+    <section id="studentsView" class="panel" style="display:none;">
+      <h2>生徒個人ページ</h2>
+
+      <div class="student-selector-bar">
+        <div style="flex:1;min-width:200px;">
+          <select id="profileStudentSelect" onchange="selectStudentProfile(this.value)"></select>
+        </div>
+        <button class="primary" onclick="toggleNewStudentForm(true)">＋ 新規生徒登録</button>
+      </div>
+
+      <div id="studentQuickPills" class="student-chips-row"></div>
+
+      <div id="newStudentFormBox" class="student-form-box" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong style="font-size:0.92rem;">新しい生徒を登録</strong>
+          <button class="mini-btn" onclick="toggleNewStudentForm(false)">閉じる</button>
+        </div>
+        <div class="student-form-grid">
+          <input type="text" id="newStuName" placeholder="生徒名（必須）" />
+          <input type="text" id="newStuSchool" placeholder="出身校" />
+          <input type="text" id="newStuGrade" placeholder="学年" />
+        </div>
+        <input type="text" id="newStuNote" placeholder="備考（科目・注意点・連絡事項など）" />
+        <div class="action-row">
+          <button class="primary" onclick="handleCreateNewStudent()">登録して個人ページを開く</button>
+        </div>
+      </div>
+
+      <div id="studentFeedback" class="feedback" style="margin-bottom:12px;"></div>
+
+      <div id="studentProfileContainer"></div>
+    </section>
+  </div>
+
+  <!-- その日の生徒内訳・枠移動モーダル -->
+  <div id="dayModal" class="modal-backdrop" onclick="handleBackdropClick(event)">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <div>
+          <div id="modalDateTitle" style="font-weight:700;font-size:1.05rem;"></div>
+          <div id="modalSummary" style="font-size:0.82rem;color:var(--muted);"></div>
+        </div>
+        <button onclick="closeDayModal()">閉じる</button>
+      </div>
+
+      <div id="modalBreakdownBody"></div>
+
+      <div class="quick-add-box">
+        <div style="font-weight:700;font-size:0.88rem;">この日に追加</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <select id="modalSlotSelect"></select>
+          <input type="text" id="modalTimeInput" placeholder="時間指定（例: 17:30~18:30）" />
+        </div>
+        <div class="row-2">
+          <select id="modalStudentSelect" onchange="syncStudentFromSelect('modalStudentSelect', 'modalStudentInput')"></select>
+          <input type="text" id="modalStudentInput" placeholder="生徒名（手入力も可）" />
+        </div>
+        <button class="primary" onclick="handleModalAdd()">この日に追加</button>
       </div>
     </div>
   </div>
-</div>
 
-<!-- ==================== 日付詳細・ゴマ編集モーダル ==================== -->
-<div class="modal-overlay" id="date-modal" onclick="closeDateModal(event)">
-  <div class="modal-content" onclick="event.stopPropagation()">
-    <div class="modal-header">
-      <h3 id="modal-date-title">日付の詳細・コマ編集</h3>
-      <button class="close-btn" onclick="closeDateModalDirect()">×</button>
-    </div>
+  <script>
+    const STORAGE_KEY = 'oobanoweb_schedule_v1';
+    const STUDENTS_KEY_V2 = 'oobanoweb_students_v2';
+    const STUDENTS_KEY_V1 = 'oobanoweb_students_v1';
 
-    <div style="display:flex; gap:8px; background:#f8fafc; padding:10px; border-radius:8px; margin-bottom:12px;">
-      <input type="text" id="modal-add-name" list="student-options" placeholder="この日に生徒を追加（選択または入力）" autocomplete="off" />
-      <select id="modal-add-slot" style="width:190px;"></select>
-      <button class="btn btn-primary btn-sm" onclick="modalAddStudent()">追加</button>
-    </div>
+    let state = loadState();
+    let students = loadStudents();
+    let viewYear = new Date().getFullYear();
+    let viewMonth = new Date().getMonth();
+    let draggedEntryId = null;
+    let activeModalDateKey = null;
+    let selectedProfileName = '';
+    let isEditingProfile = false;
 
-    <div style="font-size:0.85rem; color:#64748b; margin-bottom:8px;">💡 生徒のカードを別のコマ枠へドラッグ＆ドロップして時間を変更できます。</div>
-
-    <div class="timeline-container" id="modal-timeline-body"></div>
-  </div>
-</div>
-
-<script>
-  let students = [];
-  let schedules = [];
-  let currentYear = 2026;
-  let currentMonth = 10; // 11月 (0-indexed)
-  let selectedStudentId = null;
-  let activeModalDateStr = null;
-
-  const SLOT_INFO = {
-    sun1: { label: '日曜早い枠① (14:30～15:30)', short: '14:30', badgeClass: 'badge-other', sectionClass: 'slot-other' },
-    sun2: { label: '日曜早い枠② (15:30～17:30)', short: '15:30', badgeClass: 'badge-other', sectionClass: 'slot-other' },
-    mae:  { label: '前ゴマ (17:30～19:30)', short: '前', badgeClass: 'badge-mae', sectionClass: 'slot-mae' },
-    ato:  { label: '後ゴマ (19:30～21:30)', short: '後', badgeClass: 'badge-ato', sectionClass: 'slot-ato' }
-  };
-
-  function loadData() {
-    try {
-      const savedSt = localStorage.getItem('juku_students');
-      const savedSc = localStorage.getItem('juku_schedules');
-      students = savedSt ? JSON.parse(savedSt) : [];
-      schedules = savedSc ? JSON.parse(savedSc) : [];
-      if (!Array.isArray(students)) students = [];
-      if (!Array.isArray(schedules)) schedules = [];
-    } catch (e) {
-      students = [];
-      schedules = [];
-    }
-  }
-
-  function saveData() {
-    try {
-      localStorage.setItem('juku_students', JSON.stringify(students));
-      localStorage.setItem('juku_schedules', JSON.stringify(schedules));
-    } catch (e) {
-      console.error('保存エラー:', e);
-    }
-    renderStudentOptions();
-  }
-
-  function resetAllData() {
-    if (!confirm('保存されているすべての生徒データとスケジュールをリセットしますか？')) return;
-    localStorage.removeItem('juku_students');
-    localStorage.removeItem('juku_schedules');
-    students = [];
-    schedules = [];
-    selectedStudentId = null;
-    renderCalendar();
-    renderStudentList();
-    alert('データをすべてリセットしました！');
-  }
-
-  function switchPage(page) {
-    document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
-    document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
-
-    if (page === 'calendar') {
-      document.getElementById('page-calendar').classList.add('active');
-      document.getElementById('tab-calendar').classList.add('active');
-      renderCalendar();
-    } else if (page === 'students') {
-      document.getElementById('page-students').classList.add('active');
-      document.getElementById('tab-students').classList.add('active');
-      renderStudentList();
-    }
-  }
-
-  function renderStudentOptions() {
-    const datalist = document.getElementById('student-options');
-    if (!datalist) return;
-    datalist.innerHTML = '';
-    students.forEach(st => {
-      if (st && st.name) {
-        const opt = document.createElement('option');
-        opt.value = st.name;
-        datalist.appendChild(opt);
-      }
-    });
-  }
-
-  function parseSmartScheduleMessage(rawMsg, defaultSlot, baseYear, baseMonth1Indexed) {
-    let text = rawMsg
-      .replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0))
-      .replace(/／/g, '/')
-      .replace(/[．。、・]/g, ',');
-
-    let targetMonth = baseMonth1Indexed;
-    const monthPrefixRegex = /^[^\d]*(\d{1,2})\s*(?:月|\/)/;
-    const mMatch = text.match(monthPrefixRegex);
-    if (mMatch) {
-      const mVal = parseInt(mMatch[1], 10);
-      if (mVal >= 1 && mVal <= 12) {
-        targetMonth = mVal;
-        text = text.replace(monthPrefixRegex, ' ');
-      }
+    function normalizeFullWidth(str) {
+      return String(str)
+        .replace(/[０-９Ａ-Ｚａ-ｚ]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+        .replace(/：/g, ':')
+        .replace(/／/g, '/')
+        .replace(/．/g, '.')
+        .replace(/[，、]/g, ',')
+        .replace(/[〜～－ー−]/g, '~')
+        .replace(/\u3000/g, ' ');
     }
 
-    const tokenRegex = /(14:30|15:30|14時|15時半|早い枠|後ゴマ|後ごま|あとごま|前ゴマ|前ごま|まえごま)|(\d{1,2})/g;
-    let match;
-    let pendingDays = [];
-    const resolvedItems = [];
-
-    while ((match = tokenRegex.exec(text)) !== null) {
-      if (match[1]) {
-        const kw = match[1];
-        let detectedSlot = defaultSlot;
-        if (kw.includes('後') || kw.includes('あと')) detectedSlot = 'ato';
-        else if (kw.includes('前') || kw.includes('まえ')) detectedSlot = 'mae';
-        else if (kw.includes('14') || kw.includes('早い')) detectedSlot = 'sun1';
-        else if (kw.includes('15')) detectedSlot = 'sun2';
-
-        if (pendingDays.length > 0) {
-          pendingDays.forEach(d => {
-            resolvedItems.push({ day: d, slot: detectedSlot });
-          });
-          pendingDays = [];
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.entries)) return { entries: parsed.entries };
         }
-      } else if (match[2]) {
-        const d = parseInt(match[2], 10);
-        if (d >= 1 && d <= 31) {
-          pendingDays.push(d);
+      } catch (e) {
+        console.error('Failed to load storage:', e);
+      }
+      return { entries: [] };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function loadStudents() {
+      try {
+        const rawV2 = localStorage.getItem(STUDENTS_KEY_V2);
+        if (rawV2) {
+          const parsed = JSON.parse(rawV2);
+          if (Array.isArray(parsed)) return parsed;
         }
+        const rawV1 = localStorage.getItem(STUDENTS_KEY_V1);
+        if (rawV1) {
+          const parsedV1 = JSON.parse(rawV1);
+          if (Array.isArray(parsedV1)) {
+            return parsedV1.map(name => ({
+              name: String(name),
+              school: '',
+              grade: '',
+              note: ''
+            }));
+          }
+        }
+      } catch (e) {
+        console.error('Failed to load students:', e);
+      }
+      return [];
+    }
+
+    function saveStudents() {
+      localStorage.setItem(STUDENTS_KEY_V2, JSON.stringify(students));
+    }
+
+    function getAllMergedStudents() {
+      const map = new Map();
+      students.forEach(s => map.set(s.name, { ...s }));
+      state.entries.forEach(e => {
+        if (e.studentName && !map.has(e.studentName)) {
+          map.set(e.studentName, { name: e.studentName, school: '', grade: '', note: '' });
+        }
+      });
+      return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name, 'ja'));
+    }
+
+    function ensureStudentExists(name) {
+      const cleaned = String(name || '').trim();
+      if (!cleaned) return;
+      if (!students.some(s => s.name === cleaned)) {
+        students.push({ name: cleaned, school: '', grade: '', note: '' });
+        students.sort((a, b) => a.name.localeCompare(b.name, 'ja'));
+        saveStudents();
       }
     }
 
-    if (pendingDays.length > 0) {
-      pendingDays.forEach(d => {
-        resolvedItems.push({ day: d, slot: defaultSlot });
-      });
+    function showStudentFeedback(msg, isError = false) {
+      const el = document.getElementById('studentFeedback');
+      el.textContent = msg;
+      el.className = `feedback ${isError ? 'err' : 'ok'}`;
     }
 
-    const results = [];
-    const seen = new Set();
-    resolvedItems.forEach(item => {
-      const mm = String(targetMonth).padStart(2, '0');
-      const dd = String(item.day).padStart(2, '0');
-      const dateStr = `${baseYear}-${mm}-${dd}`;
-      const key = `${dateStr}_${item.slot}`;
-      if (!seen.has(key)) {
-        seen.add(key);
-        results.push({ dateStr, slot: item.slot, targetMonth });
+    function toggleNewStudentForm(show) {
+      const box = document.getElementById('newStudentFormBox');
+      box.style.display = show ? 'block' : 'none';
+      if (show) {
+        document.getElementById('newStuName').value = '';
+        document.getElementById('newStuSchool').value = '';
+        document.getElementById('newStuGrade').value = '';
+        document.getElementById('newStuNote').value = '';
+        document.getElementById('newStuName').focus();
       }
-    });
-
-    return results;
-  }
-
-  function smartAddSchedules() {
-    const name = document.getElementById('input-student').value.trim();
-    const rawMsg = document.getElementById('input-message').value.trim();
-    const defaultSlot = document.getElementById('default-slot').value;
-
-    if (!name) { alert('生徒名を入力または選択してください。'); return; }
-    if (!rawMsg) { alert('日程・コマのメッセージを入力してください。'); return; }
-
-    const parsedList = parseSmartScheduleMessage(rawMsg, defaultSlot, currentYear, currentMonth + 1);
-
-    if (parsedList.length === 0) {
-      alert('日程を読み取れませんでした。「11/2.3.4.5 後ゴマ 6前ゴマ」やシールのように入力してください。');
-      return;
     }
 
-    if (!students.some(s => s.name === name)) {
-      students.push({
-        id: 'st_' + Date.now() + Math.random(),
-        name: name, grade: '', school: '', subject: '', contact: '', memo: ''
-      });
+    function handleCreateNewStudent() {
+      const name = document.getElementById('newStuName').value.trim();
+      const school = document.getElementById('newStuSchool').value.trim();
+      const grade = document.getElementById('newStuGrade').value.trim();
+      const note = document.getElementById('newStuNote').value.trim();
+
+      if (!name) {
+        showStudentFeedback('生徒名を入力してください。', true);
+        return;
+      }
+      if (students.some(s => s.name === name)) {
+        showStudentFeedback(`「${name}」はすでに登録されています。`, true);
+        selectedProfileName = name;
+        isEditingProfile = false;
+        toggleNewStudentForm(false);
+        renderAll();
+        return;
+      }
+
+      students.push({ name, school, grade, note });
+      students.sort((a, b) => a.name.localeCompare(b.name, 'ja'));
+      saveStudents();
+      selectedProfileName = name;
+      isEditingProfile = false;
+      toggleNewStudentForm(false);
+      renderAll();
+      showStudentFeedback(`「${name}」を登録しました。`, false);
     }
 
-    parsedList.forEach((item, idx) => {
-      schedules.push({
-        id: 'ev_' + Date.now() + '_' + idx + Math.random(),
-        studentName: name,
-        dateStr: item.dateStr,
-        slot: item.slot,
-        comment: rawMsg
-      });
-    });
-
-    currentMonth = parsedList[0].targetMonth - 1;
-    saveData();
-    renderCalendar();
-
-    document.getElementById('input-message').value = '';
-
-    const summaryText = parsedList.map(it => {
-      const d = Number(it.dateStr.split('-')[2]);
-      const sLabel = SLOT_INFO[it.slot]?.short || '';
-      return `${d}日(${sLabel})`;
-    }).join(', ');
-
-    alert(`【一括登録完了】${name}さん\n${summaryText}`);
-  }
-
-  function deleteSchedule(id, e) {
-    if (e) e.stopPropagation();
-    schedules = schedules.filter(ev => ev.id !== id);
-    saveData();
-    renderCalendar();
-    if (activeModalDateStr) openDateModal(activeModalDateStr);
-    if (selectedStudentId) renderStudentDetail();
-  }
-
-  function changeMonth(delta) {
-    currentMonth += delta;
-    if (currentMonth < 0) { currentMonth = 11; currentYear--; }
-    else if (currentMonth > 11) { currentMonth = 0; currentYear++; }
-    renderCalendar();
-  }
-
-  function renderCalendar() {
-    const titleEl = document.getElementById('cal-title');
-    const grid = document.getElementById('cal-grid');
-    if (!titleEl || !grid) return;
-
-    titleEl.textContent = `${currentYear}年 ${currentMonth + 1}月`;
-    grid.innerHTML = '';
-
-    const dayNames = ['日', '月', '火', '水', '木', '金', '土'];
-    dayNames.forEach((d, i) => {
-      const div = document.createElement('div');
-      div.className = 'cal-day-name' + (i === 0 ? ' sun' : i === 6 ? ' sat' : '');
-      div.textContent = d;
-      grid.appendChild(div);
-    });
-
-    const firstDay = new Date(currentYear, currentMonth, 1).getDay();
-    const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
-
-    for (let i = 0; i < firstDay; i++) {
-      const empty = document.createElement('div');
-      empty.className = 'cal-cell other-month';
-      grid.appendChild(empty);
+    function selectStudentProfile(name) {
+      selectedProfileName = name;
+      isEditingProfile = false;
+      renderStudentProfilePage();
     }
 
-    for (let day = 1; day <= daysInMonth; day++) {
-      const dateObj = new Date(currentYear, currentMonth, day);
-      const isSunday = dateObj.getDay() === 0;
-      const mm = String(currentMonth + 1).padStart(2, '0');
-      const dd = String(day).padStart(2, '0');
-      const dateStr = `${currentYear}-${mm}-${dd}`;
-
-      const cell = document.createElement('div');
-      cell.className = 'cal-cell has-date-btn' + (isSunday ? ' sunday' : '');
-      cell.onclick = () => openDateModal(dateStr);
-
-      const header = document.createElement('div');
-      header.className = 'cal-date-num';
-      header.innerHTML = `<span>${day}</span> <span class="detail-hint-badge">編集 ▶</span>` + (isSunday ? `<span class="sun-tag">日曜4枠</span>` : '');
-      cell.appendChild(header);
-
-      const order = { sun1: 1, sun2: 2, mae: 3, ato: 4 };
-      const dayEvents = schedules
-        .filter(ev => ev && ev.dateStr === dateStr)
-        .sort((a, b) => (order[a.slot] || 9) - (order[b.slot] || 9));
-
-      dayEvents.forEach(ev => {
-        const info = SLOT_INFO[ev.slot] || SLOT_INFO.mae;
-        const chip = document.createElement('div');
-        chip.className = `event-chip ${info.badgeClass}`;
-        chip.title = `${info.label}：${ev.studentName}`;
-        chip.innerHTML = `
-          <span>[${info.short}] ${escapeHtml(ev.studentName)}</span>
-          <span class="del-ev" title="削除" onclick="deleteSchedule('${ev.id}', event)">×</span>
-        `;
-        cell.appendChild(chip);
-      });
-
-      grid.appendChild(cell);
+    function setProfileEditMode(editing) {
+      isEditingProfile = editing;
+      renderStudentProfilePage();
     }
-  }
 
-  function openDateModal(dateStr) {
-    activeModalDateStr = dateStr;
-    const [y, m, d] = dateStr.split('-');
-    const dateObj = new Date(dateStr);
-    const isSun = dateObj.getDay() === 0;
+    function handleUpdateSelectedProfile() {
+      const newName = document.getElementById('editProfileName').value.trim();
+      const school = document.getElementById('editProfileSchool').value.trim();
+      const grade = document.getElementById('editProfileGrade').value.trim();
+      const note = document.getElementById('editProfileNote').value.trim();
 
-    document.getElementById('modal-date-title').textContent = `${Number(m)}月${Number(d)}日${isSun ? ' (日)' : ''} の詳細・コマ編集`;
+      if (!newName) {
+        showStudentFeedback('生徒名を入力してください。', true);
+        return;
+      }
+      if (newName !== selectedProfileName && getAllMergedStudents().some(s => s.name === newName)) {
+        showStudentFeedback(`「${newName}」はすでに存在します。`, true);
+        return;
+      }
 
-    const slotsToShow = isSun ? ['sun1', 'sun2', 'mae', 'ato'] : ['mae', 'ato'];
-
-    const modalSlotSelect = document.getElementById('modal-add-slot');
-    modalSlotSelect.innerHTML = '';
-    slotsToShow.forEach(sk => {
-      const opt = document.createElement('option');
-      opt.value = sk;
-      opt.textContent = SLOT_INFO[sk].label;
-      modalSlotSelect.appendChild(opt);
-    });
-
-    const container = document.getElementById('modal-timeline-body');
-    container.innerHTML = '';
-
-    slotsToShow.forEach(slotKey => {
-      const info = SLOT_INFO[slotKey];
-      const section = document.createElement('div');
-      section.className = `slot-section ${info.sectionClass}`;
-      section.ondragover = (e) => { e.preventDefault(); section.classList.add('drag-over'); };
-      section.ondragleave = () => section.classList.remove('drag-over');
-      section.ondrop = (e) => {
-        e.preventDefault();
-        section.classList.remove('drag-over');
-        const evId = e.dataTransfer.getData('text/plain');
-        const targetEv = schedules.find(s => s.id === evId);
-        if (targetEv) {
-          targetEv.slot = slotKey;
-          saveData();
-          renderCalendar();
-          openDateModal(activeModalDateStr);
-        }
-      };
-
-      const dayEvents = schedules.filter(ev => ev.dateStr === dateStr && ev.slot === slotKey);
-
-      section.innerHTML = `
-        <div class="slot-header">
-          <span>${info.label}</span>
-          <span>${dayEvents.length}人</span>
-        </div>
-        <div class="student-list-box" id="modal-slot-${slotKey}"></div>
-      `;
-      container.appendChild(section);
-
-      const listBox = section.querySelector(`#modal-slot-${slotKey}`);
-      if (dayEvents.length === 0) {
-        listBox.innerHTML = '<span class="empty-hint">（この時間帯の生徒はいません）</span>';
+      const idx = students.findIndex(s => s.name === selectedProfileName);
+      if (idx !== -1) {
+        students[idx] = { name: newName, school, grade, note };
       } else {
-        dayEvents.forEach(ev => {
-          const badge = document.createElement('div');
-          badge.className = 'student-badge-draggable';
-          badge.draggable = true;
-          badge.innerHTML = `
-            <span>${escapeHtml(ev.studentName)}</span>
-            <span style="color:#94a3b8; cursor:pointer;" onclick="deleteSchedule('${ev.id}', event)">×</span>
-          `;
-          badge.addEventListener('dragstart', (e) => {
-            e.dataTransfer.setData('text/plain', ev.id);
-          });
-          listBox.appendChild(badge);
-        });
+        students.push({ name: newName, school, grade, note });
       }
-    });
+      students.sort((a, b) => a.name.localeCompare(b.name, 'ja'));
+      saveStudents();
 
-    document.getElementById('date-modal').classList.add('open');
-  }
+      if (newName !== selectedProfileName) {
+        state.entries.forEach(e => {
+          if (e.studentName === selectedProfileName) e.studentName = newName;
+        });
+        saveState();
+      }
 
-  function closeDateModal(e) {
-    if (e.target.id === 'date-modal') closeDateModalDirect();
-  }
+      selectedProfileName = newName;
+      isEditingProfile = false;
+      renderAll();
+      showStudentFeedback(`「${newName}」の情報を更新しました。`, false);
+    }
 
-  function closeDateModalDirect() {
-    document.getElementById('date-modal').classList.remove('open');
-    activeModalDateStr = null;
-  }
+    function handleDeleteSelectedProfile() {
+      if (!selectedProfileName) return;
+      const targetName = selectedProfileName;
+      const hasEntries = state.entries.some(e => e.studentName === targetName);
+      const msg = hasEntries
+        ? `「${targetName}」を削除しますか？（この生徒のスケジュール予定もすべて削除されます）`
+        : `「${targetName}」を削除しますか？`;
+      if (!confirm(msg)) return;
 
-  function modalAddStudent() {
-    if (!activeModalDateStr) return;
-    const input = document.getElementById('modal-add-name');
-    const slotSelect = document.getElementById('modal-add-slot').value;
-    const name = input.value.trim();
+      students = students.filter(s => s.name !== targetName);
+      state.entries = state.entries.filter(e => e.studentName !== targetName);
+      saveStudents();
+      saveState();
 
-    if (!name) { alert('生徒名を入力または選択してください。'); return; }
+      const remaining = getAllMergedStudents();
+      selectedProfileName = remaining.length > 0 ? remaining[0].name : '';
+      isEditingProfile = false;
+      renderAll();
+      showStudentFeedback(`「${targetName}」を削除しました。`, false);
+    }
 
-    if (!students.some(s => s.name === name)) {
-      students.push({
-        id: 'st_' + Date.now() + Math.random(),
-        name: name, grade: '', school: '', subject: '', contact: '', memo: ''
+    function handleProfileQuickAddSchedule() {
+      if (!selectedProfileName) return;
+      const dateKey = document.getElementById('profileAddDate').value;
+      const slotKey = document.getElementById('profileAddSlot').value;
+      const customTime = document.getElementById('profileAddTime').value.trim();
+      if (!dateKey) return;
+
+      const entry = buildEntryWithTimeLogic(dateKey, slotKey, customTime, selectedProfileName);
+      state.entries.push(entry);
+      ensureStudentExists(selectedProfileName);
+      saveState();
+      renderAll();
+      showStudentFeedback(`${dateKey} の予定を追加しました。`, false);
+    }
+
+    function updateProfileSlotOptions() {
+      const dateEl = document.getElementById('profileAddDate');
+      const slotEl = document.getElementById('profileAddSlot');
+      if (!dateEl || !slotEl) return;
+      const d = dateEl.value ? parseDateKey(dateEl.value) : new Date();
+      slotEl.innerHTML = getSlotsForDate(d)
+        .map(s => `<option value="${s.key}">${s.label}</option>`)
+        .join('');
+    }
+
+    function renderStudentDropdowns() {
+      const sorted = getAllMergedStudents().map(s => s.name);
+
+      const optionsHtml =
+        `<option value="">-- 登録済み生徒を選択 --</option>` +
+        sorted.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+
+      ['manualStudentSelect', 'bulkStudentSelect', 'modalStudentSelect'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prev = el.value;
+        el.innerHTML = optionsHtml;
+        if (sorted.includes(prev)) el.value = prev;
       });
     }
 
-    schedules.push({
-      id: 'ev_' + Date.now() + Math.random(),
-      studentName: name,
-      dateStr: activeModalDateStr,
-      slot: slotSelect,
-      comment: ''
-    });
-
-    input.value = '';
-    saveData();
-    renderCalendar();
-    openDateModal(activeModalDateStr);
-  }
-
-  function renderStudentList() {
-    const listEl = document.getElementById('student-list');
-    if (!listEl) return;
-    listEl.innerHTML = '';
-
-    if (students.length === 0) {
-      listEl.innerHTML = '<li style="color:#64748b; font-size:0.9rem;">登録されている生徒はまだいません。</li>';
-      return;
+    function syncStudentFromSelect(selectId, inputId) {
+      const selectEl = document.getElementById(selectId);
+      const inputEl = document.getElementById(inputId);
+      if (selectEl.value) {
+        inputEl.value = selectEl.value;
+      }
     }
 
-    students.forEach(st => {
-      const li = document.createElement('li');
-      li.className = 'student-list-item' + (st.id === selectedStudentId ? ' active' : '');
-      li.innerHTML = `
-        <span>${escapeHtml(st.name)} ${st.grade ? `<small style="color:#64748b;">(${escapeHtml(st.grade)})</small>` : ''}</span>
-        <button class="btn btn-danger btn-sm" onclick="deleteStudentById('${st.id}', event)">削除</button>
-      `;
-      li.onclick = () => {
-        selectedStudentId = st.id;
-        renderStudentList();
-        renderStudentDetail();
+    function formatDateKey(y, m, d) {
+      return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    }
+
+    function parseDateKey(dateKey) {
+      const [y, m, d] = dateKey.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function toMinutes(timeStr) {
+      const [h, min] = timeStr.split(':').map(Number);
+      return h * 60 + min;
+    }
+
+    function normalizeTime(t) {
+      const [h, m] = t.split(':').map(Number);
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    function detectSlotByTime(dateObj, startTimeStr) {
+      const mins = toMinutes(startTimeStr);
+      const isSunday = dateObj.getDay() === 0;
+
+      if (isSunday) {
+        if (mins < 15 * 60 + 30) return { slotKey: 'sun1', label: '14:30~15:30' };
+        if (mins < 17 * 60 + 30) return { slotKey: 'sun2', label: '15:30~17:30' };
+        if (mins < 19 * 60 + 30) return { slotKey: 'mae', label: '前ゴマ' };
+        return { slotKey: 'ato', label: '後ゴマ' };
+      }
+
+      if (mins < 19 * 60 + 30) return { slotKey: 'mae', label: '前ゴマ' };
+      return { slotKey: 'ato', label: '後ゴマ' };
+    }
+
+    function getSlotsForDate(dateObj) {
+      if (dateObj.getDay() === 0) {
+        return [
+          { key: 'sun1', label: '14:30~15:30', shortLabel: '日曜14:30~', cssClass: 'slot-sun1' },
+          { key: 'sun2', label: '15:30~17:30', shortLabel: '日曜15:30~', cssClass: 'slot-sun2' },
+          { key: 'mae', label: '前ゴマ', shortLabel: '前ゴマ', cssClass: 'slot-mae' },
+          { key: 'ato', label: '後ゴマ', shortLabel: '後ゴマ', cssClass: 'slot-ato' }
+        ];
+      }
+      return [
+        { key: 'mae', label: '前ゴマ', shortLabel: '前ゴマ', cssClass: 'slot-mae' },
+        { key: 'ato', label: '後ゴマ', shortLabel: '後ゴマ', cssClass: 'slot-ato' }
+      ];
+    }
+
+    function updateManualSlotOptions() {
+      const dateVal = document.getElementById('manualDate').value;
+      const selectEl = document.getElementById('manualSlot');
+      const d = dateVal ? parseDateKey(dateVal) : new Date();
+      const slots = getSlotsForDate(d);
+      selectEl.innerHTML = slots
+        .map(s => `<option value="${s.key}">${s.label}</option>`)
+        .join('');
+    }
+
+    /**
+     * 全角・半角・/・-・. 区切り・複数日（11/4,6,12,15前ゴマ や 11.4,6,12,15後ゴマ）を解析
+     */
+    function parseLineEntries(line, fallbackYear, defaultName = '') {
+      const normalized = normalizeFullWidth(line).trim();
+      if (!normalized) return [];
+
+      let year = fallbackYear;
+      let month = null;
+      let days = [];
+      let rest = normalized;
+
+      const fullMatch = normalized.match(/(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/);
+      const multiMdMatch = normalized.match(/(\d{1,2})[\/\-.](\d{1,2}(?:\s*,\s*\d{1,2})+)/);
+      const mdMatch = normalized.match(/(\d{1,2})[\/\-.](\d{1,2})/);
+
+      if (fullMatch) {
+        year = Number(fullMatch[1]);
+        month = Number(fullMatch[2]);
+        days = [Number(fullMatch[3])];
+        rest = rest.replace(fullMatch[0], ' ');
+      } else if (multiMdMatch) {
+        month = Number(multiMdMatch[1]);
+        days = multiMdMatch[2]
+          .split(',')
+          .map(s => Number(s.trim()))
+          .filter(n => !Number.isNaN(n));
+        rest = rest.replace(multiMdMatch[0], ' ');
+      } else if (mdMatch) {
+        month = Number(mdMatch[1]);
+        days = [Number(mdMatch[2])];
+        rest = rest.replace(mdMatch[0], ' ');
+      } else {
+        return [];
+      }
+
+      if (month < 1 || month > 12 || days.length === 0) return [];
+      days = days.filter(d => d >= 1 && d <= 31);
+      if (days.length === 0) return [];
+
+      let explicitSlotKey = null;
+      let customTime = '';
+      let parsedStartTime = null;
+
+      const rangeMatch = rest.match(/(\d{1,2}:\d{2})\s*~\s*(\d{1,2}:\d{2})/);
+      if (rangeMatch) {
+        const startNorm = normalizeTime(rangeMatch[1]);
+        const endNorm = normalizeTime(rangeMatch[2]);
+        customTime = `${startNorm}~${endNorm}`;
+        parsedStartTime = startNorm;
+        rest = rest.replace(rangeMatch[0], ' ');
+      } else {
+        const singleTimeMatch = rest.match(/\b(\d{1,2}:\d{2})\b/);
+        if (singleTimeMatch) {
+          const startNorm = normalizeTime(singleTimeMatch[1]);
+          customTime = startNorm;
+          parsedStartTime = startNorm;
+          rest = rest.replace(singleTimeMatch[0], ' ');
+        }
+      }
+
+      let keywordSlot = null;
+      if (!parsedStartTime) {
+        if (/前ゴマ|前コマ|前|まえ/.test(rest)) {
+          keywordSlot = 'mae';
+          rest = rest.replace(/前ゴマ|前コマ|前|まえ/g, ' ');
+        } else if (/後ゴマ|後コマ|後|あと/.test(rest)) {
+          keywordSlot = 'ato';
+          rest = rest.replace(/後ゴマ|後コマ|後|あと/g, ' ');
+        }
+      } else {
+        rest = rest.replace(/前ゴマ|前コマ|後ゴマ|後コマ/g, ' ');
+      }
+
+      const inlineName = rest
+        .replace(/[,／/・:：.]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      const studentName = inlineName || defaultName;
+      if (!studentName) return [];
+
+      const results = [];
+      days.forEach((day, i) => {
+        const dateObj = new Date(year, month - 1, day);
+        const dateKey = formatDateKey(year, month - 1, day);
+
+        let slotKey = explicitSlotKey;
+        if (parsedStartTime) {
+          slotKey = detectSlotByTime(dateObj, parsedStartTime).slotKey;
+        } else if (keywordSlot) {
+          slotKey = keywordSlot;
+        } else if (dateObj.getDay() === 0) {
+          slotKey = 'sun1';
+        } else {
+          slotKey = 'mae';
+        }
+
+        results.push({
+          id: `${Date.now()}_${i}_${Math.random().toString(36).slice(2, 8)}`,
+          dateKey,
+          slotKey,
+          customTime,
+          studentName
+        });
+      });
+      return results;
+    }
+
+    function showFeedback(msg, isError = false) {
+      const el = document.getElementById('parseFeedback');
+      el.textContent = msg;
+      el.className = `feedback ${isError ? 'err' : 'ok'}`;
+    }
+
+    function handleParseAndAdd() {
+      const text = document.getElementById('bulkInput').value;
+      const defaultName = document.getElementById('bulkDefaultStudent').value.trim();
+      const lines = text.split(/\r?\n/);
+      const added = [];
+      const failed = [];
+
+      lines.forEach((line, idx) => {
+        if (!line.trim()) return;
+        const parsedList = parseLineEntries(line, viewYear, defaultName);
+        if (parsedList.length > 0) {
+          parsedList.forEach(p => {
+            state.entries.push(p);
+            ensureStudentExists(p.studentName);
+            added.push(p);
+          });
+        } else {
+          failed.push(`${idx + 1}行目: ${line}`);
+        }
+      });
+
+      if (added.length > 0) {
+        saveState();
+        const firstDate = parseDateKey(added[0].dateKey);
+        viewYear = firstDate.getFullYear();
+        viewMonth = firstDate.getMonth();
+        renderAll();
+      }
+
+      if (added.length === 0 && failed.length === 0) {
+        showFeedback('入力が空です。', true);
+      } else if (failed.length > 0) {
+        showFeedback(`${added.length}件追加しました。解析できなかった行: ${failed.join(' / ')}`, true);
+      } else {
+        showFeedback(`${added.length}件追加しました。`, false);
+        document.getElementById('bulkInput').value = '';
+      }
+    }
+
+    function buildEntryWithTimeLogic(dateKey, slotKey, customTime, studentName) {
+      const normTimeInput = normalizeFullWidth(customTime).trim();
+      let finalSlotKey = slotKey;
+      let formattedTime = '';
+      const rangeMatch = normTimeInput.match(/(\d{1,2}:\d{2})\s*~\s*(\d{1,2}:\d{2})/);
+      if (rangeMatch) {
+        const s = normalizeTime(rangeMatch[1]);
+        const e = normalizeTime(rangeMatch[2]);
+        formattedTime = `${s}~${e}`;
+        finalSlotKey = detectSlotByTime(parseDateKey(dateKey), s).slotKey;
+      } else if (/^\d{1,2}:\d{2}$/.test(normTimeInput)) {
+        const s = normalizeTime(normTimeInput);
+        formattedTime = s;
+        finalSlotKey = detectSlotByTime(parseDateKey(dateKey), s).slotKey;
+      } else if (normTimeInput) {
+        formattedTime = normTimeInput;
+      }
+
+      return {
+        id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+        dateKey,
+        slotKey: finalSlotKey,
+        customTime: formattedTime,
+        studentName
       };
-      listEl.appendChild(li);
-    });
-  }
-
-  function addNewStudentOnly() {
-    const input = document.getElementById('new-student-name');
-    const name = input.value.trim();
-    if (!name) return;
-    if (students.some(s => s.name === name)) {
-      alert('すでに同じ名前の生徒が登録されています。');
-      return;
     }
-    const newSt = {
-      id: 'st_' + Date.now(),
-      name: name, grade: '', school: '', subject: '', contact: '', memo: ''
-    };
-    students.push(newSt);
-    selectedStudentId = newSt.id;
-    input.value = '';
-    saveData();
-    renderStudentList();
-    renderStudentDetail();
-  }
 
-  function deleteStudentById(id, e) {
-    if (e) e.stopPropagation();
-    const target = students.find(s => s.id === id);
-    if (!target) return;
-    if (!confirm(`生徒「${target.name}」を削除しますか？`)) return;
+    function handleManualAdd() {
+      const dateKey = document.getElementById('manualDate').value;
+      const slotKey = document.getElementById('manualSlot').value;
+      const customTime = document.getElementById('manualTime').value.trim();
+      const studentName = document.getElementById('manualStudent').value.trim();
 
-    students = students.filter(s => s.id !== id);
-    if (selectedStudentId === id) {
-      selectedStudentId = null;
-      document.getElementById('student-detail-content').style.display = 'none';
-      document.getElementById('no-student-selected').style.display = 'block';
+      if (!dateKey || !studentName) {
+        showFeedback('日付と生徒名を入力してください。', true);
+        return;
+      }
+
+      const entry = buildEntryWithTimeLogic(dateKey, slotKey, customTime, studentName);
+      state.entries.push(entry);
+      ensureStudentExists(studentName);
+      saveState();
+      document.getElementById('manualTime').value = '';
+      showFeedback(`${dateKey} に ${studentName} を追加しました。`, false);
+      renderAll();
     }
-    saveData();
-    renderStudentList();
-    renderCalendar();
-  }
 
-  function deleteCurrentStudent() {
-    if (selectedStudentId) deleteStudentById(selectedStudentId);
-  }
+    function moveEntrySlot(entryId, newSlotKey) {
+      const entry = state.entries.find(e => e.id === entryId);
+      if (!entry || entry.slotKey === newSlotKey) return;
+      entry.slotKey = newSlotKey;
+      saveState();
+      renderAll();
+      if (activeModalDateKey) renderDayModal(activeModalDateKey);
+    }
 
-  function renderStudentDetail() {
-    const st = students.find(s => s.id === selectedStudentId);
-    if (!st) return;
+    function deleteEntry(id) {
+      state.entries = state.entries.filter(e => e.id !== id);
+      saveState();
+      renderAll();
+      if (activeModalDateKey) renderDayModal(activeModalDateKey);
+    }
 
-    document.getElementById('no-student-selected').style.display = 'none';
-    document.getElementById('student-detail-content').style.display = 'block';
+    function clearAllData() {
+      if (!confirm('すべてのスケジュールデータを削除しますか？（登録済み生徒情報は残ります）')) return;
+      state.entries = [];
+      saveState();
+      renderAll();
+    }
 
-    document.getElementById('detail-student-name').textContent = `${st.name} の個人ページ`;
-    document.getElementById('detail-grade').value = st.grade || '';
-    document.getElementById('detail-school').value = st.school || '';
-    document.getElementById('detail-subject').value = st.subject || '';
-    document.getElementById('detail-contact').value = st.contact || '';
-    document.getElementById('detail-memo').value = st.memo || '';
+    function openDayModal(dateKey) {
+      activeModalDateKey = dateKey;
+      const d = parseDateKey(dateKey);
+      const slotSelect = document.getElementById('modalSlotSelect');
+      slotSelect.innerHTML = getSlotsForDate(d)
+        .map(s => `<option value="${s.key}">${s.label}</option>`)
+        .join('');
+      document.getElementById('modalTimeInput').value = '';
+      document.getElementById('modalStudentInput').value = '';
+      renderStudentDropdowns();
+      renderDayModal(dateKey);
+      document.getElementById('dayModal').classList.add('open');
+    }
 
-    const schedContainer = document.getElementById('detail-schedules');
-    schedContainer.innerHTML = '';
-    const mySchedules = schedules
-      .filter(ev => ev.studentName === st.name)
-      .sort((a, b) => a.dateStr.localeCompare(b.dateStr));
+    function closeDayModal() {
+      activeModalDateKey = null;
+      document.getElementById('dayModal').classList.remove('open');
+    }
 
-    if (mySchedules.length === 0) {
-      schedContainer.innerHTML = '<span style="color:#64748b; font-size:0.9rem;">登録されている日程はありません。</span>';
-    } else {
-      mySchedules.forEach(ev => {
-        const info = SLOT_INFO[ev.slot] || SLOT_INFO.mae;
-        const [, m, d] = ev.dateStr.split('-');
-        const tag = document.createElement('div');
-        tag.className = `event-chip ${info.badgeClass}`;
-        tag.innerHTML = `
-          <span>${Number(m)}/${Number(d)} (${info.label})</span>
-          <span class="del-ev" onclick="deleteSchedule('${ev.id}', event)">×</span>
+    function handleBackdropClick(e) {
+      if (e.target.id === 'dayModal') closeDayModal();
+    }
+
+    function renderDayModal(dateKey) {
+      const d = parseDateKey(dateKey);
+      const dowLabel = ['日', '月', '火', '水', '木', '金', '土'][d.getDay()];
+      document.getElementById('modalDateTitle').textContent =
+        `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日（${dowLabel}）の内訳・枠移動`;
+
+      const dayEntries = state.entries.filter(e => e.dateKey === dateKey);
+      document.getElementById('modalSummary').textContent = `合計 ${dayEntries.length} 名`;
+
+      const slots = getSlotsForDate(d);
+      const bodyEl = document.getElementById('modalBreakdownBody');
+
+      bodyEl.innerHTML = slots.map(slot => {
+        const items = dayEntries.filter(e => e.slotKey === slot.key);
+        const listHtml = items.length > 0
+          ? items.map(item => {
+              const toggleTarget =
+                item.slotKey === 'mae' ? { key: 'ato', label: '→ 後ゴマ' } :
+                item.slotKey === 'ato' ? { key: 'mae', label: '→ 前ゴマ' } : null;
+
+              const selectOptions = slots
+                .map(s => `<option value="${s.key}" ${s.key === item.slotKey ? 'selected' : ''}>${s.shortLabel}</option>`)
+                .join('');
+
+              return `
+                <div class="breakdown-item">
+                  <div>
+                    <strong>${escapeHtml(item.studentName)}</strong>
+                    ${item.customTime ? `<span style="color:var(--muted);margin-left:6px;">${escapeHtml(item.customTime)}</span>` : ''}
+                  </div>
+                  <div class="move-controls">
+                    ${toggleTarget ? `<button class="mini-btn" onclick="moveEntrySlot('${item.id}', '${toggleTarget.key}')">${toggleTarget.label}</button>` : ''}
+                    <select class="slot-select-mini" aria-label="枠を変更" onchange="moveEntrySlot('${item.id}', this.value)">
+                      ${selectOptions}
+                    </select>
+                    <button class="del-btn" title="削除" onclick="deleteEntry('${item.id}')">×</button>
+                  </div>
+                </div>
+              `;
+            }).join('')
+          : `<div style="font-size:0.78rem;opacity:0.75;">予定なし</div>`;
+
+        return `
+          <div class="breakdown-section ${slot.cssClass}">
+            <div class="breakdown-title">
+              <span>${slot.label}</span>
+              <span>${items.length}名</span>
+            </div>
+            <div class="breakdown-list">${listHtml}</div>
+          </div>
         `;
-        schedContainer.appendChild(tag);
+      }).join('');
+    }
+
+    function handleModalAdd() {
+      if (!activeModalDateKey) return;
+      const slotKey = document.getElementById('modalSlotSelect').value;
+      const customTime = document.getElementById('modalTimeInput').value.trim();
+      const studentName = document.getElementById('modalStudentInput').value.trim();
+      if (!studentName) return;
+
+      const entry = buildEntryWithTimeLogic(activeModalDateKey, slotKey, customTime, studentName);
+      state.entries.push(entry);
+      ensureStudentExists(studentName);
+      saveState();
+      document.getElementById('modalTimeInput').value = '';
+      document.getElementById('modalStudentInput').value = '';
+      renderAll();
+      renderDayModal(activeModalDateKey);
+    }
+
+    function renderCalendar() {
+      const titleEl = document.getElementById('calendarTitle');
+      const gridEl = document.getElementById('calendarGrid');
+      titleEl.textContent = `${viewYear}年 ${viewMonth + 1}月`;
+
+      const firstDay = new Date(viewYear, viewMonth, 1);
+      const startDow = firstDay.getDay();
+      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+      const prevMonthDays = new Date(viewYear, viewMonth, 0).getDate();
+
+      const today = new Date();
+      const todayKey = formatDateKey(today.getFullYear(), today.getMonth(), today.getDate());
+
+      const cells = [];
+
+      for (let i = startDow - 1; i >= 0; i--) {
+        const d = prevMonthDays - i;
+        const prevMonth = viewMonth === 0 ? 11 : viewMonth - 1;
+        const prevYear = viewMonth === 0 ? viewYear - 1 : viewYear;
+        cells.push({ year: prevYear, month: prevMonth, day: d, otherMonth: true });
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        cells.push({ year: viewYear, month: viewMonth, day: d, otherMonth: false });
+      }
+
+      while (cells.length % 7 !== 0) {
+        const nextIdx = cells.length - (startDow + daysInMonth) + 1;
+        const nextMonth = viewMonth === 11 ? 0 : viewMonth + 1;
+        const nextYear = viewMonth === 11 ? viewYear + 1 : viewYear;
+        cells.push({ year: nextYear, month: nextMonth, day: nextIdx, otherMonth: true });
+      }
+
+      gridEl.innerHTML = '';
+
+      cells.forEach(c => {
+        const dateObj = new Date(c.year, c.month, c.day);
+        const dateKey = formatDateKey(c.year, c.month, c.day);
+        const dow = dateObj.getDay();
+        const dayEntriesAll = state.entries.filter(item => item.dateKey === dateKey);
+
+        const cellEl = document.createElement('div');
+        cellEl.className = 'day-cell' +
+          (c.otherMonth ? ' other-month' : '') +
+          (dateKey === todayKey ? ' today' : '');
+        cellEl.onclick = () => openDayModal(dateKey);
+
+        const topEl = document.createElement('div');
+        topEl.className = 'day-top' + (dow === 0 ? ' sun' : dow === 6 ? ' sat' : '');
+        topEl.innerHTML = `
+          <span>${c.day}日 <span style="font-size:0.7rem;font-weight:400;">${['日','月','火','水','木','金','土'][dow]}</span></span>
+          ${dayEntriesAll.length > 0 ? `<span class="day-count-badge">${dayEntriesAll.length}名</span>` : ''}
+        `;
+        cellEl.appendChild(topEl);
+
+        const slots = getSlotsForDate(dateObj);
+        slots.forEach(slot => {
+          const slotBox = document.createElement('div');
+          slotBox.className = `slot-box ${slot.cssClass}`;
+
+          slotBox.addEventListener('dragover', e => e.preventDefault());
+          slotBox.addEventListener('drop', e => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (!draggedEntryId) return;
+            const entry = state.entries.find(item => item.id === draggedEntryId);
+            if (entry) {
+              entry.dateKey = dateKey;
+              entry.slotKey = slot.key;
+              saveState();
+              renderAll();
+            }
+            draggedEntryId = null;
+          });
+
+          const labelEl = document.createElement('div');
+          labelEl.className = 'slot-label';
+          labelEl.textContent = slot.label;
+          slotBox.appendChild(labelEl);
+
+          const matched = dayEntriesAll.filter(item => item.slotKey === slot.key);
+
+          matched.forEach(item => {
+            const chip = document.createElement('div');
+            chip.className = 'entry-chip';
+            chip.draggable = true;
+
+            chip.addEventListener('dragstart', e => {
+              e.stopPropagation();
+              draggedEntryId = item.id;
+            });
+
+            const mainSpan = document.createElement('span');
+            mainSpan.className = 'entry-main';
+            mainSpan.innerHTML = `${escapeHtml(item.studentName)}${
+              item.customTime ? `<span class="entry-time">${escapeHtml(item.customTime)}</span>` : ''
+            }`;
+
+            const delBtn = document.createElement('button');
+            delBtn.className = 'del-btn';
+            delBtn.textContent = '×';
+            delBtn.title = '削除';
+            delBtn.onclick = e => {
+              e.stopPropagation();
+              deleteEntry(item.id);
+            };
+
+            chip.appendChild(mainSpan);
+            chip.appendChild(delBtn);
+            slotBox.appendChild(chip);
+          });
+
+          cellEl.appendChild(slotBox);
+        });
+
+        gridEl.appendChild(cellEl);
       });
     }
-  }
 
-  function saveStudentProfile() {
-    const st = students.find(s => s.id === selectedStudentId);
-    if (!st) return;
-    st.grade = document.getElementById('detail-grade').value.trim();
-    st.school = document.getElementById('detail-school').value.trim();
-    st.subject = document.getElementById('detail-subject').value.trim();
-    st.contact = document.getElementById('detail-contact').value.trim();
-    st.memo = document.getElementById('detail-memo').value.trim();
-    saveData();
-    renderStudentList();
-    alert('個人情報を保存しました！');
-  }
+    function renderStudentProfilePage() {
+      const allStudents = getAllMergedStudents();
+      const selectEl = document.getElementById('profileStudentSelect');
+      const pillsEl = document.getElementById('studentQuickPills');
+      const containerEl = document.getElementById('studentProfileContainer');
 
-  function escapeHtml(str) {
-    if (!str) return '';
-    return String(str).replace(/[&<>"']/g, m => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[m]));
-  }
+      if (allStudents.length === 0) {
+        selectEl.innerHTML = `<option value="">-- 登録済み生徒がいません --</option>`;
+        pillsEl.innerHTML = '';
+        containerEl.innerHTML = `
+          <div style="padding:20px;text-align:center;color:var(--muted);border:1px dashed var(--border);border-radius:10px;">
+            まだ生徒が登録されていません。右上の「＋ 新規生徒登録」から登録してください。
+          </div>
+        `;
+        return;
+      }
 
-  window.addEventListener('DOMContentLoaded', () => {
-    loadData();
-    renderStudentOptions();
-    renderCalendar();
-  });
-</script>
+      if (!selectedProfileName || !allStudents.some(s => s.name === selectedProfileName)) {
+        selectedProfileName = allStudents[0].name;
+      }
+
+      selectEl.innerHTML = allStudents
+        .map(s => `<option value="${escapeHtml(s.name)}" ${s.name === selectedProfileName ? 'selected' : ''}>${escapeHtml(s.name)}${s.grade ? `（${escapeHtml(s.grade)}）` : ''}</option>`)
+        .join('');
+
+      pillsEl.innerHTML = allStudents
+        .map(s => `<button class="stu-pill ${s.name === selectedProfileName ? 'selected' : ''}" onclick="selectStudentProfile('${escapeJsSingleQuote(s.name)}')">${escapeHtml(s.name)}</button>`)
+        .join('');
+
+      const stu = allStudents.find(s => s.name === selectedProfileName);
+      const logs = state.entries
+        .filter(e => e.studentName === stu.name)
+        .slice()
+        .sort((a, b) => a.dateKey.localeCompare(b.dateKey));
+
+      const todayStr = formatDateKey(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
+
+      const leftHtml = isEditingProfile
+        ? `
+          <div class="profile-box">
+            <div class="profile-header">
+              <div class="profile-name">生徒情報の編集</div>
+              <button class="mini-btn" onclick="setProfileEditMode(false)">キャンセル</button>
+            </div>
+            <div class="profile-field">
+              <div class="profile-label">生徒名（必須）</div>
+              <input type="text" id="editProfileName" value="${escapeHtml(stu.name)}" />
+            </div>
+            <div class="profile-field">
+              <div class="profile-label">出身校</div>
+              <input type="text" id="editProfileSchool" value="${escapeHtml(stu.school || '')}" placeholder="例: 〇〇中学校" />
+            </div>
+            <div class="profile-field">
+              <div class="profile-label">学年</div>
+              <input type="text" id="editProfileGrade" value="${escapeHtml(stu.grade || '')}" placeholder="例: 中3・高1" />
+            </div>
+            <div class="profile-field">
+              <div class="profile-label">備考</div>
+              <textarea id="editProfileNote" style="min-height:90px;" placeholder="科目・注意点・連絡事項など">${escapeHtml(stu.note || '')}</textarea>
+            </div>
+            <div class="action-row">
+              <button class="primary" onclick="handleUpdateSelectedProfile()">変更を保存</button>
+              <button class="danger" onclick="handleDeleteSelectedProfile()">この生徒を削除（退会）</button>
+            </div>
+          </div>
+        `
+        : `
+          <div class="profile-box">
+            <div class="profile-header">
+              <div>
+                <div class="profile-name">${escapeHtml(stu.name)}</div>
+                <div style="font-size:0.8rem;color:var(--muted);">通塾予定: ${logs.length}回</div>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button class="mini-btn" onclick="setProfileEditMode(true)">情報を編集</button>
+                <button class="mini-btn danger" onclick="handleDeleteSelectedProfile()">削除</button>
+              </div>
+            </div>
+            <div class="profile-field">
+              <div class="profile-label">出身校</div>
+              <div class="profile-value">${stu.school ? escapeHtml(stu.school) : '<span style="color:var(--muted);">未登録</span>'}</div>
+            </div>
+            <div class="profile-field">
+              <div class="profile-label">学年</div>
+              <div class="profile-value">${stu.grade ? escapeHtml(stu.grade) : '<span style="color:var(--muted);">未登録</span>'}</div>
+            </div>
+            <div class="profile-field">
+              <div class="profile-label">備考</div>
+              <div class="profile-value">${stu.note ? escapeHtml(stu.note) : '<span style="color:var(--muted);">未登録</span>'}</div>
+            </div>
+          </div>
+        `;
+
+      const logsHtml = logs.length > 0
+        ? logs.map(l => {
+            const d = parseDateKey(l.dateKey);
+            const dow = ['日', '月', '火', '水', '木', '金', '土'][d.getDay()];
+            const badgeStyle =
+              l.slotKey === 'mae' ? 'background:var(--mae-bg);color:var(--mae-text);' :
+              l.slotKey === 'ato' ? 'background:var(--ato-bg);color:var(--ato-text);' :
+              l.slotKey === 'sun1' ? 'background:var(--sun1-bg);color:var(--sun1-text);' :
+              'background:var(--sun2-bg);color:var(--sun2-text);';
+            const slotLabel =
+              l.slotKey === 'mae' ? '前ゴマ' :
+              l.slotKey === 'ato' ? '後ゴマ' :
+              l.slotKey === 'sun1' ? '日曜14:30~' : '日曜15:30~';
+            return `
+              <div class="schedule-log-row">
+                <div>
+                  <strong>${l.dateKey}（${dow}）</strong>
+                  <span class="slot-badge" style="${badgeStyle}">${slotLabel}</span>
+                  ${l.customTime ? `<span style="font-size:0.8rem;color:var(--muted);margin-left:6px;">${escapeHtml(l.customTime)}</span>` : ''}
+                </div>
+                <button class="del-btn" title="予定削除" onclick="deleteEntry('${l.id}')">×</button>
+              </div>
+            `;
+          }).join('')
+        : `<div style="font-size:0.85rem;color:var(--muted);padding:10px 0;">登録されている来塾予定はありません。</div>`;
+
+      const rightHtml = `
+        <div class="profile-box">
+          <div class="profile-header">
+            <div style="font-weight:700;font-size:1rem;">来塾スケジュール一覧</div>
+          </div>
+          <div>${logsHtml}</div>
+
+          <div class="quick-add-box">
+            <div style="font-weight:700;font-size:0.86rem;">${escapeHtml(stu.name)} の予定を追加</div>
+            <div class="row-2">
+              <input type="date" id="profileAddDate" value="${todayStr}" onchange="updateProfileSlotOptions()" />
+              <select id="profileAddSlot"></select>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <input type="text" id="profileAddTime" placeholder="時間指定（任意 例: 17:30~18:30）" />
+              <button class="primary" style="white-space:nowrap;" onclick="handleProfileQuickAddSchedule()">追加</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      containerEl.innerHTML = `<div class="profile-layout">${leftHtml}${rightHtml}</div>`;
+      updateProfileSlotOptions();
+    }
+
+    function renderAll() {
+      renderStudentDropdowns();
+      renderCalendar();
+      renderStudentProfilePage();
+    }
+
+    function changeMonth(delta) {
+      viewMonth += delta;
+      if (viewMonth < 0) {
+        viewMonth = 11;
+        viewYear -= 1;
+      } else if (viewMonth > 11) {
+        viewMonth = 0;
+        viewYear += 1;
+      }
+      renderCalendar();
+    }
+
+    function goToday() {
+      const now = new Date();
+      viewYear = now.getFullYear();
+      viewMonth = now.getMonth();
+      renderCalendar();
+    }
+
+    function switchView(viewName) {
+      const isCal = viewName === 'calendar';
+      document.getElementById('calendarView').style.display = isCal ? 'grid' : 'none';
+      document.getElementById('studentsView').style.display = isCal ? 'none' : 'block';
+      document.getElementById('tabCalendar').classList.toggle('active', isCal);
+      document.getElementById('tabStudents').classList.toggle('active', !isCal);
+      if (!isCal) renderStudentProfilePage();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeJsSingleQuote(str) {
+      return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    (function init() {
+      const now = new Date();
+      const todayStr = formatDateKey(now.getFullYear(), now.getMonth(), now.getDate());
+      const manualDateEl = document.getElementById('manualDate');
+      manualDateEl.value = todayStr;
+      manualDateEl.addEventListener('change', updateManualSlotOptions);
+      updateManualSlotOptions();
+      renderAll();
+    })();
+  </script>
 </body>
 </html>
