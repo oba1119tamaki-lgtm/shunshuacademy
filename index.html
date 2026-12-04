@@ -683,7 +683,7 @@
 
   <script>
     // ▼ ここに発行したGASのウェブアプリURLを貼り付けてください
-    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyrI2aJjkicYnm_jkPm_OHrbL2ssNsfgEkGtWOZDBMgkW2Uvcn9NkajlI7hIKUKnHwfVQ/exec';
+    const GAS_WEB_APP_URL = 'ここにGASのウェブアプリURLを貼り付けてください';
     const PASSCODE_STORAGE_KEY = 'oobanoweb_passcode_v1';
 
     const STORAGE_KEY = 'oobanoweb_schedule_v1';
@@ -723,7 +723,7 @@
     }
 
     async function pushToCloud() {
-      if (!GAS_WEB_APP_ || GAS_WEB_APP_URL.startsWith('ここに')) return;
+      if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.startsWith('ここに')) return;
       const passcode = getPasscode(false);
       if (!passcode) return;
 
