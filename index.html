@@ -57,11 +57,14 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .nav-tabs {
       display: flex;
       gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
     }
 
     button {
@@ -544,10 +547,14 @@
     <div class="brand">
       <span>塾スケジュール管理</span>
       <span style="font-size:0.75rem;color:var(--muted);font-weight:400;">前ゴマ(赤) / 後ゴマ(青) / 日曜枠</span>
+      <!-- [追加] JSON同期状況の表示 -->
+      <span id="jsonStatusText" style="font-size:0.75rem;color:var(--muted);font-weight:400;"></span>
     </div>
     <div class="nav-tabs">
       <button id="tabCalendar" class="active" onclick="switchView('calendar')">カレンダー</button>
       <button id="tabStudents" onclick="switchView('students')">生徒ページ</button>
+      <!-- [追加] JSON書き出しボタン -->
+      <button type="button" id="exportJsonBtn" class="primary">JSONを書き出し</button>
     </div>
   </header>
 
@@ -744,6 +751,83 @@
 
     function saveStudents() {
       localStorage.setItem(STUDENTS_KEY_V2, JSON.stringify(students));
+    }
+
+    // [追加] schedule.json 読み込み・書き出し処理
+    function applyImportedJsonData(jsonData) {
+      if (!jsonData) return false;
+      if (Array.isArray(jsonData)) {
+        state = { entries: jsonData };
+        saveState();
+        return true;
+      }
+      if (typeof jsonData === 'object') {
+        if (Array.isArray(jsonData.entries)) {
+          state = { entries: jsonData.entries };
+          saveState();
+        }
+        if (Array.isArray(jsonData.students)) {
+          students = jsonData.students.map(s => ({
+            name: String(s.name || '').trim(),
+            school: String(s.school || '').trim(),
+            grade: String(s.grade || '').trim(),
+            note: String(s.note || '').trim()
+          })).filter(s => s.name);
+          saveStudents();
+        }
+        return true;
+      }
+      return false;
+    }
+
+    async function loadScheduleFromJson() {
+      const statusEl = document.getElementById('jsonStatusText');
+      try {
+        const res = await fetch(`./schedule.json?t=${Date.now()}`, {
+          cache: 'no-store'
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const jsonData = await res.json();
+
+        const hasJsonData = Array.isArray(jsonData)
+          ? jsonData.length > 0
+          : (Array.isArray(jsonData?.entries) && jsonData.entries.length > 0) ||
+            (Array.isArray(jsonData?.students) && jsonData.students.length > 0);
+
+        if (hasJsonData) {
+          applyImportedJsonData(jsonData);
+          if (statusEl) statusEl.textContent = '(schedule.json 同期済)';
+        } else {
+          if (statusEl) statusEl.textContent = '(schedule.json 空)';
+        }
+      } catch (err) {
+        console.warn('schedule.json の読み込み:', err);
+        if (statusEl) statusEl.textContent = '(ローカル表示)';
+      }
+    }
+
+    function setupExportJsonButton() {
+      const btn = document.getElementById('exportJsonBtn');
+      if (!btn) return;
+      btn.addEventListener('click', () => {
+        const payload = {
+          updatedAt: new Date().toISOString(),
+          entries: state.entries,
+          students: students
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], {
+          type: 'application/json'
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'schedule.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showFeedback('schedule.json をダウンロードしました。GitHubにアップロードして反映してください。', false);
+      });
     }
 
     function getAllMergedStudents() {
@@ -991,9 +1075,6 @@
         .join('');
     }
 
-    /**
-     * 全角・半角・/・-・. 区切り・複数日（11/4,6,12,15前ゴマ や 11.4,6,12,15後ゴマ）を解析
-     */
     function parseLineEntries(line, fallbackYear, defaultName = '') {
       const normalized = normalizeFullWidth(line).trim();
       if (!normalized) return [];
@@ -1097,6 +1178,7 @@
           studentName
         });
       });
+
       return results;
     }
 
@@ -1618,13 +1700,15 @@
       return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
     }
 
-    (function init() {
+    (async function init() {
       const now = new Date();
       const todayStr = formatDateKey(now.getFullYear(), now.getMonth(), now.getDate());
       const manualDateEl = document.getElementById('manualDate');
       manualDateEl.value = todayStr;
       manualDateEl.addEventListener('change', updateManualSlotOptions);
       updateManualSlotOptions();
+      setupExportJsonButton();
+      await loadScheduleFromJson();
       renderAll();
     })();
   </script>
